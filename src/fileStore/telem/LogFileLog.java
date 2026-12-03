@@ -31,17 +31,21 @@ public class LogFileLog extends PacSatFile {
 	public static final int LEN_2 = 16;
 	public static final int LEN_2F = 40;
 
+	public static final int EVENT_EXIT = 3;
 	public static final int EVENT_COMMAND = 4;
+	public static final int EVENT_DISK_SPACE = 5;
+	public static final int EVENT_MODE = 15;
+	public static final int EVENT_CMD_ERR = 18;
 	/* Events logged in the ALOG, in numerical order of their event code,
 	** beginning with event 0 (nothing).
 	*/
 	String event_text[] = {
 		"         ",  //0
-		"STARTUP  ",
+		"***** PROGRAM STARTUP  ",
 		"ERROR    ", //2
-		"EXIT     ",
+		"EXIT     ", //3
 		"COMMAND  ", //4
-		"FREE-DISK (blks, blk-size, files-avail, files)", //5
+		"FREE-DISK", //5
 		"FS-START ",
 		"FS-STOP  ",
 		"LOG-LEVEL",
@@ -51,12 +55,40 @@ public class LogFileLog extends PacSatFile {
 		"NO RADIO ",
 		"TEST MODE ",
 		"CMD ERR ",
-		"MODE ",
-		"CPU RESETS ",
+		"MODE ", // 15
+		"***** CPU RESETS ",
+		"ESCALLATION LEVEL",
+		"CMD ERR"
 		};
 	
-//	/* These codes were not in the original ALOG*
-//	 */
+	String mode_text[] = {
+			"SAFE",
+			"CREW",
+			"TELEM",
+			"X BAND RPT",
+			"APRS",
+			"SSTV",
+			"FS"
+	};
+	
+	String exit_text[] = {
+			"NONE",
+			"SHUTDOWN",
+			"REBOOT",
+			"RADIO",
+			"TNC",
+			"TNC LISTEN",
+			"RUN TWICE",
+			"RADIO REBOOT",
+			"TNC KILL",
+			"TNC REBOOT",
+			"SOFT",
+			"HARD",
+			"THERMAL",
+			"IO ERR",
+			"IO REBOOT"
+	};
+	
 	public static final int ALOG_ERROR = 2;
 
 	
@@ -86,7 +118,7 @@ public class LogFileLog extends PacSatFile {
 			,"Radio Time IO"
 			,"Number of Errors"
 			,"Max File IO Errors" //17
-			,""
+			,"Clock Failure"
 			,""
 			,"Cosmic Watch Failure" //20
 			,"Microphone Failure"
@@ -143,12 +175,22 @@ public class LogFileLog extends PacSatFile {
 		while (i < data.length && len > 0) {
 			long timeStamp = 0;
 			
+			if (data[i] == 0) {
+			    int start = i;
+			    while (i < data.length && data[i] == 0)
+			        i++;
+			    s = s + "*** " + (i - start) + " zero bytes at " + start
+			          + " - entries lost, probably unclean reset ***\n";
+			    continue;
+			}
 			// Get the ALOG structure
 			event = DataRecord.getByteValue(i, data);			
 			len = DataRecord.getByteValue(i+1, data);
 			//s = s + "Event: " + event + " Length: "+ len + " == ";
 			if (len ==0 || len > 40) {
-				s = s + "File is damaged, can not be parsed";
+				s = s + "File is damaged, can not be parsed\n";
+				s = s + "At byte:" + i + "\n";
+				s = s + (data.length - i) + " bytes remaining\n";
 				break;
 			}
 			// s = s + len + " ";	
@@ -161,11 +203,15 @@ public class LogFileLog extends PacSatFile {
 			switch (len) {
 			case LEN_1:
 				s = s + alog_1f.getTimeStamp() + "\t" + search_for_string(event_text, event);
-				if (event == ALOG_ERROR)
+				if (event == ALOG_ERROR) {
 					s = s + " " + search_for_string(log_errors, alog_1f.getRawValue("serial_no"));
-				else
+				} else if (event == EVENT_EXIT) {
+					s = s + " " + alog_1f.getRawValue("serial_no") + " : " + search_for_string(exit_text, alog_1f.getRawValue("serial_no"));
+				} else if (event == EVENT_MODE) {
+					s = s + " " + search_for_string(mode_text, alog_1f.getRawValue("serial_no"));
+				} else {
 					s = s + " " + alog_1f.getRawValue("serial_no");
-
+				}
 				break;
 			case LEN_1F:
 				s = s + alog_1f.getTimeStamp() + "\t" + search_for_string(event_text, event);
@@ -180,6 +226,15 @@ public class LogFileLog extends PacSatFile {
 							+ ", " + var4 
 							+ ", " + var5 
 							+ ", " + var6;
+				} else if (event == EVENT_DISK_SPACE) {
+					//s = s + " " + search_for_string(mode_text, alog_1f.getRawValue("serial_no"));
+					s = s + " Blks:" + var1
+							+ ", Blk Size:" + var2 
+							+ ", Files:" + var3 
+							+ ", Files Avail:" + var4; 
+					s = s + ", Free:" + ((var1 * var2) / (1024*1024)) +" MB" ;
+//							+ ", " + var5 
+//							+ ", " + var6;
 				} else {
 				s = s + " " + var1
 						+ ", " + var2 
@@ -210,6 +265,16 @@ public class LogFileLog extends PacSatFile {
 							+ ", " + var4 
 							+ ", " + var5 
 							+ ", " + var6;
+				} else 	if (event == EVENT_CMD_ERR && spacecraftSettings.commandParams != null) {
+					ArrayList<String> types = spacecraftSettings.getList(CommandParams.NAME_SPACES);
+
+					s = s + "        " + types.get((int) var1);
+					s = s + ": " + this.spacecraftSettings.getParamName((int)var1, (int)var2);
+					s = s + " - " + var3 
+							+ ", " + var4 
+							+ ", " + var5 
+							+ ", " + var6;
+
 				} else {
 
 					s = s + "        " + var1

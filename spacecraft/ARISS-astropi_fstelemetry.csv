@@ -18,6 +18,6 @@
 16,byte,SigningKey,8,-,33,In Orbit FS,1,3,0,Signiing Key,The current signing key for folders that only allow signed files
 17,byte,NumSignedFolders,8,-,2,In Orbit FS,1,5,0,Num Folders Need Sig,The number of folders that require a signature for file installation
 18,byte,SignedFoldersFromConfig,1,-,1,In Orbit FS,1,4,0,Signed Folders from Cfg,True if the list of folders needing signed files is loaded from config
-19,byte,PBEnabled,1,-,32,Pacsat Broadcast (PB),3,1,0,Enabled,True if the PB is enabled and broadcasting
+19,byte,PBEnabled,2,-,32,Pacsat Broadcast (PB),3,1,0,Enabled,True if the PB is enabled and broadcasting
 20,byte,UplinkEnabled,2,-,32,File Uploads (FTL0),4,1,0,Enabled,"1 if the uplink is enabled for all stations, 2 if the uplink is restricted to command stations"
-21,byte,Pad1,5,-,2,NONE,0,0,0,none,none
+21,byte,Pad1,3,-,2,NONE,0,0,0,none,none

@@ -955,10 +955,11 @@ public class UplinkStateMachine extends PacsatStateMachine implements Runnable {
 						}
 					}
 				} catch (FileNotFoundException e) {
+					// The file was deleted mid upload
 					fileUploading=null;
 					state = UL_CMD_OK;
 					startT3(); // start T3
-					e.printStackTrace();
+					//e.printStackTrace();
 				} catch (IOException e) {
 					fileUploading=null;
 					state = UL_CMD_OK;
