@@ -72,8 +72,8 @@ public class MainWindow extends JFrame implements ActionListener, WindowListener
 	public static final String MAINWINDOW_Y = "mainwindow_y";
 	public static final String MAINWINDOW_WIDTH = "mainwindow_width";
 	public static final String MAINWINDOW_HEIGHT = "mainwindow_height";
-	public static final String WINDOW_FC_WIDTH = "mainwindow_width";
-	public static final String WINDOW_FC_HEIGHT = "mainwindow_height";
+	public static final String WINDOW_FC_WIDTH = "mainwindow_fc_width";
+	public static final String WINDOW_FC_HEIGHT = "mainwindow_fc_height";
 	public static final String WINDOW_CURRENT_DIR = "mainwindow_current_dir";
 	public static final String EDITOR_CURRENT_DIR = "editor_current_dir";
 	

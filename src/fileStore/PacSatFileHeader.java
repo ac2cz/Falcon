@@ -109,7 +109,7 @@ public class PacSatFileHeader implements Comparable<PacSatFileHeader>, Serializa
 	
 	static final int MAX_TITLE_LENGTH = 64;
 	static final int MAX_KEYWORDS_LENGTH = 64;
-	static final int MAX_FILENAME_LENGTH = 33;
+	public static final int MAX_FILENAME_LENGTH = 33;
 	
 	static final int[] eight0 = {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
 	static final int[] four0 = {0x00,0x00,0x00,0x00};

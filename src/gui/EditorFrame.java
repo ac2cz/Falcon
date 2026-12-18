@@ -877,12 +877,39 @@ public class EditorFrame extends JFrame implements Runnable, ActionListener, Win
 		return file;
 	}
 
-	/** 
+	// Letters, digits, dot, dash and underscore only.  No spaces, path separators or other special chars
+	private static final Pattern VALID_USER_FILENAME = Pattern.compile("^[A-Za-z0-9._-]+$");
+
+	/**
+	 * Check the User File name.  Warn the user and return false if it is too long or
+	 * contains characters that are not allowed, e.g. ../ or other path elements
+	 * @return true if the name is valid
+	 */
+	private boolean validateUserFilename() {
+		String name = txtUserFilename.getText();
+		if (name == null || name.equals(""))
+			return true; // User file name is optional
+		if (name.length() > PacSatFileHeader.MAX_FILENAME_LENGTH) {
+			Log.infoDialog("User File name too long", "The User File name can be at most " + PacSatFileHeader.MAX_FILENAME_LENGTH
+					+ " characters.\nIt is currently " + name.length() + " characters.  Please shorten it.");
+			return false;
+		}
+		if (!VALID_USER_FILENAME.matcher(name).matches() || name.contains("..") || name.startsWith(".")) {
+			Log.infoDialog("Invalid User File name", "The User File name: " + name + "\n"
+					+ "can only contain letters, numbers, dot, dash and underscore.  Spaces are not allowed.\n"
+					+ "It can not start with a dot or contain ..");
+			return false;
+		}
+		return true;
+	}
+
+	/**
 	 * Save the file.  Note that this does not decompress or interpret.  Just a save of the Bytes.
-	 * @throws IOException 
+	 * @throws IOException
 	 */
 	private void exportFileToDisk() throws IOException {
 		if (psf == null) {
+			if (!validateUserFilename()) return;
 			this.savePacsatFile(PacSatFileHeader.DRAFT);
 		}
 			
@@ -954,7 +981,7 @@ public class EditorFrame extends JFrame implements Runnable, ActionListener, Win
 						cbZipped.setSelected(false);
 						cbZipped.setEnabled(false);
 						//userFilename = file.getName();
-						txtUserFilename.setText(file.getName());
+						txtUserFilename.setText(file.getName().replace(" ", "_"));
 						loadImage.close();
 					} catch (FileNotFoundException e) {
 						Log.errorDialog("ERROR", "Error with file name: " + file.getAbsolutePath() + "\n" + e.getMessage());
@@ -1005,7 +1032,7 @@ public class EditorFrame extends JFrame implements Runnable, ActionListener, Win
 								return;
 							}
 							//userFilename = file.getName();
-							txtUserFilename.setText(file.getName());
+							txtUserFilename.setText(file.getName().replace(" ", "_"));
 
 							pacsatFileBytes = new byte[(int) loadBinary.length()];
 							ta.setText("");  // zero out
@@ -1066,6 +1093,7 @@ public class EditorFrame extends JFrame implements Runnable, ActionListener, Win
 							+ "it should be downloaded.  Put something in the TITLE field.");
 					return;
 				}
+				if (!validateUserFilename()) return;
 				
 				// If we are a command station then make sure the key is loaded
 				if (spacecraftSettings.getBoolean(SpacecraftSettings.IS_COMMAND_STATION)) {
@@ -1116,6 +1144,7 @@ public class EditorFrame extends JFrame implements Runnable, ActionListener, Win
 				cbZipped.setSelected(false);
 			}
 			if (editable) {
+				if (!validateUserFilename()) return;
 				savePacsatFile(PacSatFileHeader.DRAFT); // note that the attribute is not passed through yet.  Need to save the outbox as a directory
 				//dispose();
 			} else
