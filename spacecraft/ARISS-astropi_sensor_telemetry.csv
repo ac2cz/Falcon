@@ -1,4 +1,4 @@
-25,TYPE,FIELD,BITS,UNIT,CONVERSION,MODULE,MODULE_NUM,MODULE_LINE,LINE_TYPE,SHORT_NAME,DESCRIPTION
+28,TYPE,FIELD,BITS,UNIT,CONVERSION,MODULE,MODULE_NUM,MODULE_LINE,LINE_TYPE,SHORT_NAME,DESCRIPTION
 0,long,timestamp,32,Sec,0,NONE,0,0,0,timestamp,This is the unix time in seconds
 1,long,LPS25_pressure,32,hPa,15,Sensors,1,1,0,Pressure,Pressure inside the enclosure
 2,int,LPS25_temp,16,C,16,Sensors,1,2,0,LPS22 Temp,Temperature of the pressure sensor
@@ -14,13 +14,16 @@
 12,int,MagY,16,uT,20,Magnetometer,4,2,0,Y Mag,Magnetometer
 13,int,MagZ,16,uT,20,Magnetometer,4,3,0,Z Mag,Magnetometer
 14,int,IMU_temp,16,C,17,None,0,0,0,IMU Temp,Temperature of the Inertial Management Unit
-15,int,light_level,8,-,2,Sensors,1,5,0,Light Level,The light level in the cabin
-16,int,SensorWodSize,8,KB,2,Sensors,1,12,0,Wod File Size,The current size of the sensors WOD file
-17,int,light_RGB,32,-,2,Sensors,1,6,0,Light RGB,The color of the light in the cabin
-18,bit,MotionDetected,1,-,1,Sensors,1,7,0,Motion Detected,Shows if motion was detected near the IORS when the telemetry was sampled
-19,bit,PirValid,2,-,25,Sensors,1,11,0,PIR State,The State of the Proximity Infra Red detector
-20,int,pad2,5,-,0,None,0,0,0,None,None
-21,bit,ImuValid,2,-,25,Accelerometer,2,4,0,IMU State,The state of the Inertial Management Unit
-22,bit,TempHumidityValid,2,-,25,Sensors,1,8,0,Temp/Humidity,The state of the temperature and humidity sensor
-23,bit,PressureValid,2,-,25,Sensors,1,9,0,Pressure,The state of the pressure sensor
-24,bit,ColorValid,2,-,25,Sensors,1,10,0,Light/Color,The state of the light level and color sensor
+15,int,light_level,8,-,2,Light,5,1,0,Light Level,The light level in the cabin
+16,int,SensorWodSize,8,KB,2,Sensors,1,9,0,Wod File Size,The current size of the sensors WOD file
+17,int,light_B,8,-,2,Light,5,2,0,Blue,The color of the light in the cabin
+18,int,light_G,8,-,2,Light,5,3,0,Green,The color of the light in the cabin
+19,int,light_R,8,-,2,Light,5,4,0,Red,The color of the light in the cabin
+20,int,pad3,8,-,2,None,0,0,0,None,None
+21,bit,MotionDetected,1,-,1,Sensors,1,5,0,Motion Detected,Shows if motion was detected near the IORS when the telemetry was sampled
+22,bit,PirValid,2,-,25,Sensors,1,8,0,PIR State,The State of the Proximity Infra Red detector
+23,int,pad2,5,-,0,None,0,0,0,None,None
+24,bit,ImuValid,2,-,25,Accelerometer,2,4,0,IMU State,The state of the Inertial Management Unit
+25,bit,TempHumidityValid,2,-,25,Sensors,1,6,0,Temp/Humidity,The state of the temperature and humidity sensor
+26,bit,PressureValid,2,-,25,Sensors,1,7,0,Pressure,The state of the pressure sensor
+27,bit,ColorValid,2,-,25,Light,5,5,0,Light/Color,The state of the light level and color sensor
