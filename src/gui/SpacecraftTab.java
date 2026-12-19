@@ -620,18 +620,18 @@ public class SpacecraftTab extends JPanel implements ActionListener {
 		}
 		if (e.getSource() == butFileReq) {
 			if (Config.get(Config.CALLSIGN).equalsIgnoreCase(Config.DEFAULT_CALLSIGN)) {
-				Log.errorDialog("ERROR", "You need to set the callsign transmitting\nGo to the File > Settings screen\n");
+				Log.errorDialog("ERROR", "You need to set your callsign before transmitting\nGo to the File > Settings screen\n");
 				return;
 			}
 			if (!Config.getBoolean(Config.TX_INHIBIT)) {
-				// Make a DIR Request Frame and Send it to the TNC for TX
+				// Make a FILE Request Frame and Send it to the TNC for TX
 				if (spacecraftSettings == null) return;
 				String fileIdstr = txtFileId.getText(); 
 				if (fileIdstr == null || fileIdstr.length() == 0 || fileIdstr.length() > 4)
-					Log.errorDialog("File Request Error", "File Id should be 1-4 digits in HEX.  Invalid: " + fileIdstr);
+					Log.errorDialog("File Request Error", "File Id should be a valid integer.  Invalid: " + fileIdstr);
 				else {
 					try {
-						long fileId = Long.decode("0x" + fileIdstr);
+						long fileId = Long.decode(fileIdstr);
 						PacSatFile psf = new PacSatFile(spacecraftSettings, spacecraftSettings.directory.dirFolder, fileId);
 						// The PSF always returns the entire hole list.  If there are too many then the Request Frame limits it
 						SortedArrayList<FileHole> holes = psf.getHolesList();
@@ -641,7 +641,7 @@ public class SpacecraftTab extends JPanel implements ActionListener {
 						RequestFileFrame fileFrame = new RequestFileFrame(Config.get(Config.CALLSIGN), spacecraftSettings.get(SpacecraftSettings.BROADCAST_CALLSIGN), true, fileId, holes);
 						spacecraftSettings.downlink.processEvent(fileFrame);
 					} catch (NumberFormatException ne) {
-						Log.errorDialog("File Request Error", "File Id should be 1-4 digits in HEX. Invalid: " + fileIdstr);
+						Log.errorDialog("File Request Error", "File Id should be a valid integer. Invalid: " + fileIdstr);
 					}
 			}
 			} else {
